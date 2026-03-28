@@ -1,0 +1,68 @@
+---
+description: 文件与 CSS 类命名规范（BEM、kebab-case、PascalCase、静态资源）
+alwaysApply: true
+---
+
+# 命名规范
+
+新增与重构代码时遵守下列约定；存量代码可逐步对齐。
+
+## CSS 类名：BEM
+
+- **Block**：独立组件或模块，如 `keyword-panel`、`pdf-viewer`。
+- **Element**：`block__element`，双下划线连接，如 `keyword-panel__header`。
+- **Modifier**：`block--modifier` 或 `block__element--modifier`，双连字符，如 `keyword-card--active`。
+- 避免过深的链式选择器；优先在 Block 根上挂修饰符。
+
+```html
+<!-- ✅ -->
+<div class="keyword-card keyword-card--active">
+  <div class="keyword-card__title">…</div>
+</div>
+
+<!-- ❌ 非 BEM 混用 -->
+<div class="kwTop kwText active">
+```
+
+## JavaScript 书写
+
+- **`<script>` / `.js`**：字符串使用**双引号**；语句末尾使用**分号**（ESLint `quotes` / `semi`，`avoidEscape: true`：串内若含 `"` 可改用单引号包裹整段以避免 `\\"`）。
+- **`{{ ... }}` 插值**：与 script 一致，字符串字面量默认用**双引号**。
+- **写在双引号 HTML 属性里的 JavaScript 表达式**（如 `v-if="..."`、`@click="..."`、`@change="..."`）：属性整体用双引号时，表达式**内部**的字符串字面量用**单引号**，不要写成 `\\"` 转义。
+- 静态属性文案仍用双引号包整体以符合 `vue/html-quotes`（如 `description="..."`）。
+
+## JavaScript 文件：全小写 + 中划线（kebab-case）
+
+- 例：`interview-store.js`、`pdf-utils.js`、`use-selection.js`。
+- 不适用：`.vue` 单文件组件（见下）。
+
+## 文件夹：全小写 + 中划线（kebab-case）
+
+- 例：`src/components`、`src/stores` 已为小写；若拆分子目录则用 `pdf-viewer`、`keyword-panel` 等形式。
+
+## Vue 单文件组件：大驼峰（PascalCase）
+
+- 文件名与默认导出组件名一致：`PdfViewer.vue`、`KeywordPanel.vue`、`App.vue`。
+- 引用时在模板中可用 `<PdfViewer />` 或按需注册名与文件名一致。
+
+## 静态资源：全小写 + 下划线（snake_case）
+
+- 适用于 `public/`、`src/assets/` 下的图片、字体、非代码附件等。
+- 例：`resume_preview.png`、`icon_close.svg`。
+
+## 速查
+
+| 类型       | 规则              | 示例                    |
+| ---------- | ----------------- | ----------------------- |
+| CSS class  | BEM               | `block__elem--mod`     |
+| `.js` 文件 | kebab-case        | `api-client.js`        |
+| 目录       | kebab-case        | `user-settings/`       |
+| `.vue`     | PascalCase        | `UserProfile.vue`      |
+| 静态文件   | snake_case + 小写 | `logo_main.png`        |
+
+## 提交前检查
+
+- 本地执行：`npm run lint`（`eslint` + `stylelint`）。
+- `git commit` 时通过 **Husky** 运行 **lint-staged**：暂存的 `*.js` / `*.vue` 走 ESLint，`*.css` / `*.vue` 走 Stylelint；有错误或未自动修复的问题会阻止提交。
+- 临时跳过钩子（仅限紧急情况）：`git commit --no-verify`。
+- ESLint 使用 `eslint-plugin-unicorn` 的 `filename-case`：`src/**/*.vue` 为 PascalCase，`src/**/*.js` 为 kebab-case。CSS 类名的 BEM 由规范约束；Stylelint 当前未开启 `selector-class-pattern`（与存量类名并存），对齐 BEM 后可再收紧配置。
